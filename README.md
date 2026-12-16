@@ -81,3 +81,9 @@ Both [routes](src/api/routes.py) return `total`, `page`, `per_page`, and `data`.
 ## Trade-offs
 
 The pipeline favors replaying source files safely. Corrected readings and late arrivals need an explicit refresh because existing daily records and annual summaries are retained.
+
+## Original project diagrams
+
+![Original weather data file flow](images/WeatherDataFiles.png)
+
+![Original weather pipeline building blocks](images/Workflow.png)
