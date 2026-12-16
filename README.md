@@ -8,15 +8,13 @@ Compare a station’s daily observations with its annual temperature and precipi
 
 [Example](#try-the-example) · [Architecture](#from-station-files-to-annual-summaries) · [Setup](#run-locally) · [Trade-offs](#trade-offs)
 
-## Tech stack flow
-
-![Tech stack flow](docs/tech-stack-flow.svg)
-
 ## Try the example
 
 Use one station and one year to compare daily observations with the annual summary. Check that the station ID matches and that missing readings are excluded from the aggregate.
 
-## From station files to annual summaries
+## System architecture
+
+### From station files to annual summaries
 
 ```mermaid
 flowchart TD
@@ -44,6 +42,14 @@ For a synthetic file named `DEMO.txt`, two daily observations produce one annual
 | **2024 summary** | **14 mean** | **2 mean** | **4 total** |
 
 Each temperature average uses only available readings. Missing precipitation contributes zero to the sum.
+
+## Tech stack flow
+
+![Tech stack flow](docs/tech-stack-flow.svg)
+
+## Data quality and reliability
+
+Use `(station_id, date)` to identify a daily observation and station plus year to identify an annual summary. Check daily and aggregate totals through the API. The shared staging table limits execution to one batch job per database.
 
 ## Run locally
 
@@ -76,6 +82,12 @@ curl 'http://localhost:5000/api/weather/stats?page=1&per_page=2'
 
 Both [routes](src/api/routes.py) return `total`, `page`, `per_page`, and `data`. Filter either route with `station_id`. The daily route also accepts `date=2024-01-01`. For a populated database, check that both totals are positive.
 
+## Original project diagrams
+
+![Original weather data file flow](images/WeatherDataFiles.png)
+
+![Original weather pipeline building blocks](images/Workflow.png)
+
 ## What happens on reruns?
 
 - The daily table keeps the first observation for each station and date through `ON CONFLICT DO NOTHING`.
@@ -85,9 +97,3 @@ Both [routes](src/api/routes.py) return `total`, `page`, `per_page`, and `data`.
 ## Trade-offs
 
 The pipeline favors replaying source files safely. Corrected readings and late arrivals need an explicit refresh because existing daily records and annual summaries are retained.
-
-## Original project diagrams
-
-![Original weather data file flow](images/WeatherDataFiles.png)
-
-![Original weather pipeline building blocks](images/Workflow.png)
