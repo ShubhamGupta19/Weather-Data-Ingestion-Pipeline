@@ -15,6 +15,12 @@ from src.config.database_config import SQLALCHEMY_DATABASE_URI
 # Create the SQLAlchemy engine
 engine = create_engine(SQLALCHEMY_DATABASE_URI)
 
+def parse_measurement(raw):
+    """Station files encode values in tenths and reserve -9999 for missing data."""
+    value = float(raw)
+    return None if value == -9999 else value / 10.0
+
+
 class DataIngestionConfig:
     """
     Configuration class for data ingestion operations.
@@ -112,9 +118,9 @@ class DataIngestion:
                         date_str, max_temp_str, min_temp_str, precipitation_str = data
                         try:
                             date = datetime.strptime(date_str, '%Y%m%d').date()
-                            max_temp = float(max_temp_str) / 10.0
-                            min_temp = float(min_temp_str) / 10.0
-                            precipitation = float(precipitation_str) / 10.0
+                            max_temp = parse_measurement(max_temp_str)
+                            min_temp = parse_measurement(min_temp_str)
+                            precipitation = parse_measurement(precipitation_str)
                             station_id = os.path.basename(file_path).split('.')[0]
 
                             # Check if (station_id, date) already exists in database
@@ -128,9 +134,9 @@ class DataIngestion:
                                 connection.execute("""
                                     INSERT INTO temp_weather_data (station_id, date, max_temp, min_temp, precipitation)
                                     VALUES (%s, %s, %s, %s, %s)
-                                """, (station_id, date, max_temp if max_temp != -9999 else None,
-                                      min_temp if min_temp != -9999 else None,
-                                      precipitation if precipitation != -9999 else None))
+                                """, (station_id, date, max_temp,
+                                      min_temp,
+                                      precipitation))
                             
                             processed_count += 1
                         except Exception as e:
