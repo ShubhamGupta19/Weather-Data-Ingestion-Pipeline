@@ -8,6 +8,10 @@ Compare a station’s daily observations with its annual temperature and precipi
 
 [Example](#try-the-example) · [Architecture](#from-station-files-to-annual-summaries) · [Setup](#run-locally) · [Trade-offs](#trade-offs)
 
+## Tech stack flow
+
+![Tech stack flow](docs/tech-stack-flow.svg)
+
 ## Try the example
 
 Use one station and one year to compare daily observations with the annual summary. Check that the station ID matches and that missing readings are excluded from the aggregate.
