@@ -6,6 +6,12 @@ Compare a station’s daily observations with its annual temperature and precipi
 
 [Run locally](#run-locally) · [Query the API](#query-the-api) · [Inspect the aggregation](src/components/data_analysis.py)
 
+[Example](#try-the-example) · [Architecture](#from-station-files-to-annual-summaries) · [Setup](#run-locally) · [Trade-offs](#trade-offs)
+
+## Try the example
+
+Use one station and one year to compare daily observations with the annual summary. Check that the station ID matches and that missing readings are excluded from the aggregate.
+
 ## From station files to annual summaries
 
 ```mermaid
@@ -71,3 +77,7 @@ Both [routes](src/api/routes.py) return `total`, `page`, `per_page`, and `data`.
 - The daily table keeps the first observation for each station and date through `ON CONFLICT DO NOTHING`.
 - Existing station-year summaries are skipped. Late arrivals require a separate refresh of the affected summaries.
 - Workers share a staging table. Run one batch job at a time per database.
+
+## Trade-offs
+
+The pipeline favors replaying source files safely. Corrected readings and late arrivals need an explicit refresh because existing daily records and annual summaries are retained.
